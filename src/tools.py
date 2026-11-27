@@ -56,3 +56,94 @@ def estimate_load(doctor_id: str, waiting_patients: list, average_treatment_minu
         "doctor_id": doctor_id,
         "estimated_load_minutes": load
     }
+def check_eligibility(patient_id: str, target_doctor_id: str, visit_type: str) -> dict:
+    """Check whether a patient can be transferred to a doctor."""
+
+    if not patient_id or not target_doctor_id or not visit_type:
+        return {
+            "status": "error",
+            "error_type": "permanent",
+            "message": "Missing required information"
+        }
+
+    # Synthetic eligibility rules
+    visit_specialties = {
+        "general": "Family Medicine",
+        "children": "Pediatrics"
+    }
+
+    required_specialty = visit_specialties.get(visit_type)
+
+    if required_specialty is None:
+        return {
+            "status": "error",
+            "error_type": "permanent",
+            "message": "Unknown visit type"
+        }
+
+    doctors = {
+        "D1": "Family Medicine",
+        "D2": "Family Medicine",
+        "D3": "Pediatrics"
+    }
+
+    if target_doctor_id not in doctors:
+        return {
+            "status": "error",
+            "error_type": "permanent",
+            "message": "Unknown doctor"
+        }
+
+    eligible = doctors[target_doctor_id] == required_specialty
+
+    return {
+        "status": "success",
+        "patient_id": patient_id,
+        "target_doctor_id": target_doctor_id,
+        "eligible": eligible,
+        "reason": "Specialty matches" if eligible else "Specialty does not match"
+    }
+
+
+def reassign_patient(patient_id: str, target_doctor_id: str, human_approval: bool) -> dict:
+    """Reassign a patient only after human approval."""
+
+    if not patient_id or not target_doctor_id:
+        return {
+            "status": "error",
+            "error_type": "permanent",
+            "message": "Missing patient or doctor ID"
+        }
+
+    if human_approval is not True:
+        return {
+            "status": "error",
+            "error_type": "permanent",
+            "message": "Human approval is required"
+        }
+
+    return {
+        "status": "success",
+        "patient_id": patient_id,
+        "new_doctor_id": target_doctor_id,
+        "message": "Patient reassigned successfully"
+    }
+
+
+def notify_patient(patient_id: str, message: str) -> dict:
+    """Simulate sending a notification to a patient."""
+
+    if not patient_id or not message:
+        return {
+            "status": "error",
+            "error_type": "permanent",
+            "message": "Patient ID and message are required"
+        }
+
+    # Mock notification: no real message is sent
+    return {
+        "status": "success",
+        "patient_id": patient_id,
+        "notification_status": "sent",
+        "message": "Simulated notification sent"
+    }
