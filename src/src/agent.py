@@ -15,6 +15,27 @@ class HospitalFlowAgent:
     def __init__(self):
         self.state_manager = StateManager()
         self.traces = []
+    def call_with_retry(self, tool_function, *args):
+        max_retries = 1
+
+        for attempt in range(max_retries + 1):
+            try:
+                result = tool_function(*args)
+                return result
+
+            except TemporaryToolError as error:
+                self.traces.append({
+                    "step": tool_function.__name__,
+                    "attempt": attempt + 1,
+                    "error": str(error)
+                })
+
+                if attempt == max_retries:
+                    return {
+                        "status": "error",
+                        "error_type": "temporary",
+                        "message": str(error)
+                    }
 
     def run(self, conversation_id, patient_id, visit_type,
             target_doctor_id, human_approval=False):
