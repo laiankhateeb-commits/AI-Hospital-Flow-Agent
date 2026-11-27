@@ -147,3 +147,15 @@ def notify_patient(patient_id: str, message: str) -> dict:
         "notification_status": "sent",
         "message": "Simulated notification sent"
     }
+
+class TemporaryToolError(Exception):
+    """Represents a temporary tool failure."""
+
+
+def simulate_temporary_failure(should_fail=True):
+    """
+    Simulate a temporary failure for testing.
+    This does not call any external service.
+    """
+    if should_fail:
+        raise TemporaryToolError("Temporary service unavailable")
